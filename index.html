@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arbeitsrecht Quiz – Prüfungstraining</title>
+  <style>
+    :root{
+      --bg:#111318; --card:#1b1f2a; --soft:#252b38; --text:#f3f5f7; --muted:#b8bfcc;
+      --accent:#8f7cff; --good:#49d17d; --bad:#ff6b6b; --warn:#ffd166;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(160deg,#0f1117,#191528 55%,#10131a);color:var(--text);min-height:100vh}
+    .wrap{max-width:900px;margin:0 auto;padding:22px}
+    .card{background:rgba(27,31,42,.94);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);margin:18px 0}
+    h1{font-size:clamp(1.8rem,5vw,3rem);margin:8px 0 10px;line-height:1.05}
+    h2{margin:0 0 12px;font-size:1.35rem}
+    p{color:var(--muted);line-height:1.55}
+    .pill{display:inline-block;padding:7px 11px;border-radius:999px;background:rgba(143,124,255,.18);color:#ddd6ff;font-weight:700;font-size:.86rem;margin:5px 6px 5px 0}
+    button{border:0;border-radius:14px;padding:13px 16px;font-weight:800;cursor:pointer;background:var(--accent);color:white;font-size:1rem;box-shadow:0 8px 22px rgba(143,124,255,.24)}
+    button.secondary{background:var(--soft);color:var(--text);box-shadow:none;border:1px solid rgba(255,255,255,.08)}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;color:var(--muted)}
+    .progress{height:10px;background:#0c0e13;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#c77dff);transition:.25s}
+    .answers{display:grid;gap:10px;margin:18px 0}
+    label.answer{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);cursor:pointer;line-height:1.35}
+    label.answer:hover{background:rgba(255,255,255,.075)}
+    input{margin-top:3px;transform:scale(1.2)}
+    .feedback{border-radius:16px;padding:14px;margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+    .good{color:var(--good);font-weight:900}.bad{color:var(--bad);font-weight:900}.warn{color:var(--warn);font-weight:900}
+    .hidden{display:none!important}
+    .small{font-size:.92rem;color:var(--muted)}
+    .resultBig{font-size:2.4rem;font-weight:900;margin:10px 0}
+    .footer{opacity:.8;text-align:center;margin:28px 0;color:var(--muted);font-size:.85rem}
+    @media(max-width:560px){.wrap{padding:14px}.card{padding:17px;border-radius:18px}button{width:100%}.row button{flex:1 1 100%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section id="start" class="card">
+      <div class="pill">Offline nutzbar</div><div class="pill">Arbeitsrecht</div><div class="pill">Prüfungstraining</div>
+      <h1>Arbeitsrecht Quiz</h1>
+      <p>Ein kompaktes Prüfungstraining mit Fragen aus Arbeitsvertrag, Kündigung, Urlaub, DSGVO, Europarecht, Betriebsrat und Kollektivarbeitsrecht.</p>
+      <p class="small"><b>So funktioniert es:</b> Frage lesen, eine oder mehrere Antworten auswählen, sofort prüfen. Am Ende erhältst du eine Auswertung.</p>
+      <div class="row">
+        <button onclick="startQuiz()">Quiz starten</button>
+        <button class="secondary" onclick="showInfo()">Hinweise anzeigen</button>
+      </div>
+    </section>
+
+    <section id="info" class="card hidden">
+      <h2>Hinweise zur Nutzung</h2>
+      <p>Diese Datei funktioniert ohne Internet und ohne Anmeldung. Sie enthält keine persönlichen Daten und kann an Mitschülerinnen, Kollegen oder Lerngruppen weitergegeben werden.</p>
+      <p>Auf Android: Datei öffnen → Browser-Menü → „Zum Startbildschirm hinzufügen“. Auf iPhone: Safari öffnen → Teilen → „Zum Home-Bildschirm“.</p>
+      <button class="secondary" onclick="hideInfo()">Zurück</button>
+    </section>
+
+    <section id="quiz" class="card hidden">
+      <div class="topbar"><span id="counter"></span><span id="scoreMini"></span></div>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+      <h2 id="qText" style="margin-top:18px"></h2>
+      <p id="qHint" class="small"></p>
+      <div id="answers" class="answers"></div>
+      <div class="row">
+        <button id="checkBtn" onclick="checkAnswer()">Antwort prüfen</button>
+        <button id="nextBtn" class="secondary hidden" onclick="nextQuestion()">Nächste Frage</button>
+      </div>
+      <div id="feedback" class="feedback hidden"></div>
+    </section>
+
+    <section id="result" class="card hidden">
+      <h2>Auswertung</h2>
+      <div id="resultScore" class="resultBig"></div>
+      <p id="resultText"></p>
+      <div class="row">
+        <button onclick="restartQuiz()">Nochmal starten</button>
+        <button class="secondary" onclick="window.print()">Auswertung drucken</button>
+      </div>
+    </section>
+    <div class="footer">Arbeitsrecht Quiz – freie Lernversion für Unterricht, Lerngruppe und Selbsttest.</div>
+  </main>
+<script>
+const questions = [
+ {q:'Welche Aussagen zur sachgrundlosen Befristung sind richtig?', a:['Sie ist unbegrenzt verlängerbar.','Sie darf maximal 2 Jahre dauern und höchstens dreimal verlängert werden.','Sie setzt immer einen Sachgrund voraus.','Sie ist nur bei Tarifbindung zulässig.'], c:[1], e:'Sachgrundlose Befristung: maximal 2 Jahre, höchstens 3 Verlängerungen.'},
+ {q:'Welche Aussagen zur Abmahnung sind richtig?', a:['Sie hat eine Warnfunktion.','Sie muss notariell beglaubigt werden.','Das Fehlverhalten sollte konkret beschrieben werden.','Sie dient häufig der Vorbereitung einer verhaltensbedingten Kündigung.','Sie sollte zeitnah erfolgen.'], c:[0,2,3,4], e:'Abmahnung = Rüge- und Warnfunktion. Konkretheit und zeitnahe Reaktion sind wichtig.'},
+ {q:'Welche Aussagen zum Arbeitszeitgesetz sind richtig?', a:['Tägliche Höchstarbeitszeit grundsätzlich 8 Stunden.','Mindestens 11 Stunden Ruhezeit zwischen Arbeitsschichten.','Sonn- und Feiertagsarbeit ist ausnahmslos verboten.','Bei mehr als 6 Stunden Arbeit mindestens 30 Minuten Pause.','Arbeitszeiten müssen dokumentiert werden.'], c:[0,1,3,4], e:'ArbZG: 8 Stunden, 11 Stunden Ruhezeit, Pausenpflicht, Dokumentationspflicht; Sonn-/Feiertagsarbeit mit Ausnahmen.'},
+ {q:'Welche Aussagen zur außerordentlichen Kündigung sind richtig?', a:['Sie setzt einen wichtigen Grund voraus.','Sie ist nur bei Straftaten zulässig.','Die 2-Wochen-Frist ab Kenntnis kann relevant sein.','Interessenabwägung spielt keine Rolle.','Mildere Mittel können vorrangig sein.'], c:[0,2,4], e:'Außerordentliche Kündigung braucht wichtigen Grund, Frist, Interessenabwägung und Ultima Ratio.'},
+ {q:'Welche Aussagen zur personenbedingten Kündigung sind richtig?', a:['Häufige Kurzerkrankungen können relevant sein.','Schuldhaftes Verhalten ist zwingend.','Negative Zukunftsprognose spielt eine Rolle.','Weiterbeschäftigungsmöglichkeit muss geprüft werden.','Sie ist identisch mit verhaltensbedingter Kündigung.'], c:[0,2,3], e:'Personenbedingt heißt: Umstand in der Person, regelmäßig ohne Verschulden.'},
+ {q:'Welche Aussagen zum Urlaubsrecht sind richtig?', a:['Bei 5-Tage-Woche grundsätzlich 20 Tage Mindesturlaub.','Urlaub dient der Erholung.','Urlaub verfällt bei Krankheit immer automatisch.','Arbeitgeber haben Hinweispflichten.','Urlaub kann bei Beendigung abgegolten werden.'], c:[0,1,3,4], e:'Urlaub dient Erholung; Krankheit und Hinweispflichten sind wichtige Prüfungsfelder.'},
+ {q:'Welche Aussagen zur DSGVO im Arbeitsverhältnis sind richtig?', a:['Arbeitgeber müssen über Zweck und Rechtsgrundlage informieren.','Daten dürfen unbegrenzt gespeichert werden.','Datenminimierung ist ein Grundsatz.','Schadensersatz kann möglich sein.','DSGVO gilt nur für öffentliche Arbeitgeber.'], c:[0,2,3], e:'DSGVO: Transparenz, Zweckbindung, Datenminimierung, rechtmäßige Verarbeitung.'},
+ {q:'Welche Aussagen zum Direktionsrecht sind richtig?', a:['Arbeitgeber kann Art, Ort und Zeit bestimmen.','Es ist durch Gesetze und Verträge begrenzt.','Jede Weisung ist immer zu befolgen.','Unbillige Weisungen können angreifbar sein.','Es steht über Tarifverträgen.'], c:[0,1,3], e:'Direktionsrecht gilt nur innerhalb rechtlicher Grenzen und nach billigem Ermessen.'},
+ {q:'Welche Aussagen zum Kollektivarbeitsrecht sind richtig?', a:['Es regelt Gruppenbeziehungen zwischen Arbeitnehmern und Arbeitgebern.','Tarifverträge gehören dazu.','Betriebsvereinbarungen gehören dazu.','Individualarbeitsrecht beschäftigt sich ausschließlich mit Gewerkschaften.','Mitbestimmung gehört nie dazu.'], c:[0,1,2], e:'Kollektivarbeitsrecht umfasst Tarifrecht, Betriebsverfassung, Mitbestimmung und Arbeitskampf.'},
+ {q:'Welche Aussagen zum Betriebsrat sind richtig?', a:['Bei Kündigungen ist Anhörung wichtig.','Ohne Anhörung kann Kündigung unwirksam sein.','Betriebsrat kann jede Kündigung endgültig verhindern.','Er kann Bedenken äußern oder widersprechen.','Bei Eigenkündigung des Arbeitnehmers keine Beteiligung.'], c:[0,1,3,4], e:'§ 102 BetrVG: Anhörung ist zentral; echtes Vetorecht bei Kündigung hat der Betriebsrat nicht.'},
+ {q:'Welche Aussagen zu § 87 BetrVG sind richtig?', a:['Arbeitszeitregelungen können mitbestimmungspflichtig sein.','Technische Überwachung kann Mitbestimmung auslösen.','Urlaubsgrundsätze können betroffen sein.','Betriebliche Ordnung kann betroffen sein.','Arbeitgeber kann immer allein handeln.'], c:[0,1,2,3], e:'§ 87 BetrVG enthält starke Mitbestimmungsrechte in sozialen Angelegenheiten.'},
+ {q:'Welche Aussagen zur Unternehmensmitbestimmung sind richtig?', a:['Sie betrifft Aufsichtsräte von Kapitalgesellschaften.','MitbestG kann ab über 2.000 Beschäftigten greifen.','Sie ist identisch mit täglicher Betriebsratsarbeit.','Drittelbeteiligung kann ein Drittel Arbeitnehmervertreter bedeuten.','Sie betrifft ausschließlich Kleinbetriebe.'], c:[0,1,3], e:'Unternehmensmitbestimmung = Aufsichtsrat/Unternehmensebene, nicht tägliche Betriebsratsarbeit.'},
+ {q:'Welche Aussagen zu EU-Recht sind richtig?', a:['EU-Verordnungen gelten grundsätzlich unmittelbar.','EU-Richtlinien müssen grundsätzlich umgesetzt werden.','DSGVO ist eine Richtlinie.','Arbeitszeitrichtlinie ist Sekundärrecht.','Europarecht beeinflusst deutsches Arbeitsrecht.'], c:[0,1,3,4], e:'Verordnung gilt direkt; Richtlinie muss umgesetzt werden. DSGVO = Verordnung.'},
+ {q:'Welche Aussagen zur Berufsausbildung sind richtig?', a:['Ausbildungsvertrag ist schriftlich festzuhalten.','Minderjährige brauchen grundsätzlich Zustimmung der Eltern.','Probezeit 1 bis 4 Monate.','Ausbilder kann nach Probezeit jederzeit ordentlich kündigen.','Ausbildung endet grundsätzlich mit Bestehen der Prüfung.'], c:[0,1,2,4], e:'BBiG: schriftlicher Vertrag, besondere Probezeit und besonderer Kündigungsschutz.'},
+ {q:'Welche Aussagen zum Mutterschutz sind richtig?', a:['Schwangere genießen besonderen Kündigungsschutz.','Gefährdungsbeurteilung ist Pflicht.','Nachtarbeit ist uneingeschränkt erlaubt.','Nach Entbindung besteht grundsätzlich Beschäftigungsverbot.','Gilt nur für Vollzeitkräfte.'], c:[0,1,3], e:'Mutterschutz umfasst Kündigungsschutz, Gefährdungsbeurteilung und Beschäftigungsverbote.'},
+ {q:'Welche Aussagen zur Schwerbehinderung sind richtig?', a:['Arbeitgeber ab bestimmter Größe haben Beschäftigungspflichten.','Zusatzurlaub kann bestehen.','Kündigung braucht regelmäßig Integrationsamt-Zustimmung.','Es gibt keinen Sonderkündigungsschutz.','Gleichgestellte können geschützt sein.'], c:[0,1,2,4], e:'SGB IX: besonderer Schutz, Integrationsamt, Zusatzurlaub und Gleichstellung.'},
+ {q:'Welche Aussagen zum Annahmeverzug sind richtig?', a:['Arbeitnehmer muss Arbeitsleistung anbieten.','Arbeitgeber nimmt nicht an.','Vergütung kann trotzdem geschuldet sein.','Arbeitnehmer darf selbst Ursache sein.','Unwirksame Kündigung kann relevant werden.'], c:[0,1,2,4], e:'Beim Annahmeverzug kann Lohn geschuldet sein, obwohl keine Arbeit geleistet wurde.'},
+ {q:'Welche Aussagen zum Richterrecht sind richtig?', a:['Arbeitsrecht ist stark richterrechtlich geprägt.','Betriebliche Übung ist ein Beispiel.','EuGH beeinflusst deutsches Arbeitsrecht.','Richterrecht ersetzt alle Gesetze vollständig.','Es konkretisiert häufig unklare Normen.'], c:[0,1,2,4], e:'Richterrecht ergänzt und konkretisiert Gesetze, ersetzt sie aber nicht vollständig.'},
+ {q:'Welche Aussagen zur Betriebsvereinbarung sind richtig?', a:['Sie wird zwischen Arbeitgeber und Betriebsrat geschlossen.','Sie gehört zum Kollektivarbeitsrecht.','Sie kann Arbeitsbedingungen regeln.','Sie steht über dem Weisungsrecht.','Sie darf zwingende Gesetze aushebeln.'], c:[0,1,2,3], e:'Betriebsvereinbarung ist kollektive Rechtsquelle, aber an höherrangiges Recht gebunden.'},
+ {q:'Welche Aussagen zum BEM sind richtig?', a:['Kann bei längerer Erkrankung relevant werden.','Spielt bei krankheitsbedingten Kündigungen eine Rolle.','Ersetzt automatisch jede Kündigung.','Soll helfen, Arbeitsunfähigkeit zu überwinden.','Hat keinen Präventionsgedanken.'], c:[0,1,3], e:'BEM dient Prävention, Wiedereingliederung und Arbeitsplatzsicherung.'}
+];
+let idx=0, score=0, checked=false;
+function $(id){return document.getElementById(id)}
+function showInfo(){ $('info').classList.remove('hidden') }
+function hideInfo(){ $('info').classList.add('hidden') }
+function startQuiz(){ idx=0; score=0; $('start').classList.add('hidden'); $('info').classList.add('hidden'); $('result').classList.add('hidden'); $('quiz').classList.remove('hidden'); render(); }
+function restartQuiz(){ startQuiz(); }
+function render(){ checked=false; const q=questions[idx]; $('counter').textContent=`Frage ${idx+1} von ${questions.length}`; $('scoreMini').textContent=`Punkte: ${score}`; $('bar').style.width=((idx)/questions.length*100)+'%'; $('qText').textContent=q.q; $('qHint').textContent='Eine oder mehrere Antworten können richtig sein.'; $('answers').innerHTML=q.a.map((t,i)=>`<label class="answer"><input type="checkbox" value="${i}"><span><b>${String.fromCharCode(65+i)})</b> ${t}</span></label>`).join(''); $('feedback').classList.add('hidden'); $('checkBtn').disabled=false; $('nextBtn').classList.add('hidden'); }
+function selected(){ return [...document.querySelectorAll('#answers input:checked')].map(x=>Number(x.value)).sort((a,b)=>a-b); }
+function same(a,b){ return a.length===b.length && a.every((v,i)=>v===b[i]); }
+function letters(arr){return arr.map(i=>String.fromCharCode(65+i)).join(', ')}
+function checkAnswer(){ if(checked) return; const q=questions[idx]; const sel=selected(); if(sel.length===0){ alert('Bitte mindestens eine Antwort auswählen.'); return; } checked=true; const ok=same(sel,q.c); if(ok) score++; const fb=$('feedback'); fb.classList.remove('hidden'); fb.innerHTML = ok ? `<div class="good">✅ Richtig.</div><p>${q.e}</p>` : `<div class="bad">❌ Nicht ganz.</div><p>Richtig wäre: <b>${letters(q.c)}</b>.</p><p>${q.e}</p>`; $('checkBtn').disabled=true; $('nextBtn').classList.remove('hidden'); $('scoreMini').textContent=`Punkte: ${score}`; }
+function nextQuestion(){ idx++; if(idx>=questions.length){ finish(); } else render(); }
+function finish(){ $('quiz').classList.add('hidden'); $('result').classList.remove('hidden'); $('bar').style.width='100%'; const pct=Math.round(score/questions.length*100); $('resultScore').textContent=`${score} / ${questions.length} Punkten (${pct}%)`; let text=''; if(pct>=90) text='Sehr stark. Das ist prüfungssicheres Niveau.'; else if(pct>=75) text='Gut. Die Grundlagen sitzen, bei Vollständigkeit in Multiple Choice noch aufpassen.'; else if(pct>=60) text='Solide Basis. Wiederhole Fristen, Schutzrechte und Signalwörter wie „immer“ und „nur“.'; else text='Da ist noch Luft nach oben. Am besten Kapitelweise wiederholen und direkt erneut testen.'; $('resultText').textContent=text; }
+</script>
+</body>
+</html>
